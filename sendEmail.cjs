@@ -1,4 +1,5 @@
 //  Enable Babel for JSX/ESM support
+require("dotenv").config();
 require("@babel/register")({
   extensions: [".js", ".jsx"],
 });
@@ -8,30 +9,29 @@ const nodemailer = require("nodemailer");
 const { render } = require("@react-email/render");
 const React = require("react");
 const RecruiterEmail = require("./emails/RecruiterEmail.jsx").default;
-const InterviewFollowUpEmail = require("./emails/InterviewFollowUpEmail.jsx").default; // can use multiple template like these
+const InterviewFollowUpEmail = require("./emails/InterviewFollowUpEmail.jsx").default;
 
 //  Gmail SMTP setup
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: "your@gmail.com", // your Gmail address
-    pass: "yourGmailAppPassword", // your Gmail App Password
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_PASS,
   },
 });
 
 //  Main function
 async function main() {
-  const html = await render(React.createElement(InterviewFollowUpEmail, { name: "Receiver's Name" }));
+  // const html = await  render(React.createElement(RecruiterEmail, { name: "Piyanka" }));
+  const recruiterName = process.argv[2] || "Recruiter";
 
+  const html = await render(
+    React.createElement(InterviewFollowUpEmail, { name: recruiterName })
+  );
   const info = await transporter.sendMail({
-    from: "your@gmail.com",
-    to: [
-      "receiver1@gmail.com",
-      "receiver2@gmail.com"
-    ],
-    cc: "hr@example.com, teamlead@example.com", 
-    bcc: "manager@example.com",
-    subject: "Subject of your Email",
+    from: process.env.GMAIL_USER,
+    to: process.env.DEFAULT_TO_EMAIL,
+    subject: "Follow up for Product Development opportunity",
     html,
   });
 
